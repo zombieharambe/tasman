@@ -9,28 +9,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a tidy fortnightly list a research group scans in seconds
-   IDEA a rhythm strip on ECG paper: each deadline is a numbered beat, today at the left edge
-   PICTURE compact ECG-paper strip of numbered beats above a close-date list with impact factors on the right
-   COLOUR white ground, ECG-paper pink grid, trace ink; Tier A crimson circles, Tier B blue diamonds; night: dark paper, oxblood grid
+   IDEA a rhythm strip on ECG paper: each deadline is a beat labelled with days left, today at the left edge
+   PICTURE compact ECG-paper strip of beats labelled with days left above a close-date list with impact factors on the right
+   COLOUR canvas ground, dark grey text, light-pink ECG paper with red grid, trace ink; Tier A crimson circles, Tier B blue diamonds; night: dark paper, oxblood grid
    TYPE Inter Tight 700 display + Inter text
    LAYOUT title and update date, strip full width, Tier A then Tier B lists by close date, rows expand; phone keeps the IF column */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#141113);
---ink:light-dark(#1b1719,#f2eef0);
---mute:light-dark(#5f565a,#b6acb0);
---line:light-dark(#ece3e6,#33282c);
---paper:light-dark(#fff8f9,#1a1416);
---gmin:light-dark(#fbe2e7,#29191e);
---gmaj:light-dark(#f2b6c1,#4b2830);
---win:light-dark(rgba(27,23,25,.055),rgba(242,238,240,.07));
---a:light-dark(#c8102e,#f0505f);
---b:light-dark(#2563a6,#4f93dc);
---warn:light-dark(#9a3b00,#ffb067);
---chip:light-dark(#f7f1f3,#211a1d)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#f3eee4;
+--ink:#3a3a3a;
+--mute:#6e6862;
+--line:#ddd4c6;
+--paper:#fdeaea;
+--gmin:#f8cdd0;
+--gmaj:#ee9ea5;
+--win:rgba(58,58,58,.06);
+--a:#c8102e;
+--b:#2563a6;
+--warn:#9a3b00;
+--chip:#e9e2d5}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background-color:var(--bg);background-image:repeating-linear-gradient(0deg,rgba(80,60,30,.025) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(80,60,30,.025) 0 1px,transparent 1px 3px);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:inherit;text-underline-offset:3px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
 header{padding:clamp(24px,4vw,44px) 0 16px}
@@ -59,19 +57,21 @@ main{padding:8px 0}
 .list{margin-top:26px}
 .th h2{grid-column:1/4;font:700 24px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;color:var(--ink)}
 .th h2 small{font:400 13px Inter,system-ui,sans-serif;color:var(--mute);margin-left:8px;letter-spacing:0}
-.th{display:grid;grid-template-columns:28px 84px minmax(0,1fr) 64px 16px;gap:14px;align-items:end;border-bottom:2px solid var(--ink);padding:0 6px 6px;font-size:13px;color:var(--mute);line-height:1.2}
+.th{display:grid;grid-template-columns:36px 72px minmax(0,1fr) 64px 16px;gap:14px;align-items:end;border-bottom:2px solid var(--ink);padding:0 6px 6px;font-size:13px;color:var(--mute);line-height:1.2}
 .th .ifh{text-align:right}
 .row{border-bottom:1px solid var(--line)}
-.row>summary{list-style:none;display:grid;grid-template-columns:28px 84px minmax(0,1fr) 64px 16px;gap:14px;align-items:center;padding:12px 6px;cursor:pointer;min-height:58px}
+.row>summary{list-style:none;display:grid;grid-template-columns:36px 72px minmax(0,1fr) 64px 16px;gap:14px;align-items:center;padding:12px 6px;cursor:pointer;min-height:58px}
 .row>summary::-webkit-details-marker{display:none}
 .row>summary:hover{background:var(--chip)}
 .row>summary:focus-visible{outline:3px solid var(--b);outline-offset:-3px}
-.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--a);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--a);font-size:12px;letter-spacing:-.02em;font-weight:600;font-variant-numeric:tabular-nums}
 .n.none{border-style:dashed}
 .n.B{border-color:var(--b);border-radius:4px}
 .wt .shp{width:7px;height:7px;margin-right:6px;vertical-align:1px}
 .wt .shp.B{width:6px;height:6px;margin:0 7px 0 1px}
+.when{text-align:center}
 .when b{display:block;font-weight:600;white-space:nowrap}
+.n.soon{color:var(--warn)}
 .when small{display:block;font-size:13px;color:var(--mute);white-space:nowrap}
 .when.soon b,.when.soon small{color:var(--warn)}
 .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
@@ -132,7 +132,8 @@ details.f>summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 .wkey{margin:0;font-size:12px;color:var(--mute)}
 @media(max-width:600px){
 .fig{height:210px}
-.th,.row>summary{grid-template-columns:24px 58px minmax(0,1fr) 42px;gap:10px}
+.th,.row>summary{grid-template-columns:32px 50px minmax(0,1fr) 42px;gap:10px}
+.n{width:32px;height:32px;font-size:11px}
 .th{padding:0 2px 6px}
 .th h2 small{display:block;margin:4px 0 0}
 .row>summary{padding:12px 2px}
@@ -154,7 +155,7 @@ dt{margin-top:8px}
 
 
 <section class="paper" aria-label="Deadlines"><div class="wrap">
-  <div class="fig" id="fig"><svg id="strip" role="img" aria-label="Open call deadlines on a timeline, numbered by close date"></svg><div class="tip" id="tip" role="status"></div></div>
+  <div class="fig" id="fig"><svg id="strip" role="img" aria-label="Open call deadlines on a timeline, labelled with days left"></svg><div class="tip" id="tip" role="status"></div></div>
   <p class="legend"><span><i class="shp"></i>Tier A</span><span><i class="shp B"></i>Tier B</span><span><i class="shp W"></i>Next 30 days</span></p>
 </div></section>
 
@@ -242,7 +243,7 @@ function draw(){
   const pos=v.slice().sort((a,b)=>b.days-a.days||(a.jif??-1)-(b.jif??-1)).map(c=>{const x=X(c.days),kx=Math.round(x),k=stack.get(kx)||0;stack.set(kx,k+1);return {c,x,k,my:peak-k*16}});
   const lanes=[],placed=[];let pts='',labs='';
   for(const {c,x,k,my} of pos){
-    const t1=String(num.get(c.id)||''),w=tw(t1)+4,right=x+8+w<=R,x1=right?x+8:x-8-w,x2=x1+w;
+    const t1=String(c.days),w=tw(t1)+4,right=x+8+w<=R,x1=right?x+8:x-8-w,x2=x1+w;
     const noMark=t=>{const yb=lane0-t*LH+4,yt=lane0-t*LH-bt;return pos.every(q=>q.x+7<x1||q.x-7>x2||q.my-9>yb||q.my+9<yt)};
     const free=t=>noMark(t)&&(lanes[t]||[]).every(([a,b])=>x2+6<a||x1-6>b);
     const overStems=t=>placed.every(q=>q.x<x1-4||q.x>x2+4||q.lane<t);
@@ -254,7 +255,7 @@ function draw(){
     (lanes[ln]||(lanes[ln]=[])).push([x1,x2]);placed.push({x,lane:ln});
     const ly=lane0-ln*LH,xf=x.toFixed(1),id=esc(c.id);
     const shape=c.tier==='A'?`<circle class="dot" cx="${xf}" cy="${my}" r="6.5" fill="var(--a)"/>`:`<path class="dot" d="M${xf} ${my-8}l8 8-8 8-8-8z" fill="var(--b)"/>`;
-    pts+=`<g class="pt" tabindex="0" role="button" data-id="${id}" aria-label="${esc(t1+'. '+c.journal+', '+c.title+', closes '+fmt(c.dl))}"><line x1="${xf}" y1="${my-8}" x2="${xf}" y2="${ly+5}" stroke="var(--mute)"/><circle cx="${xf}" cy="${my}" r="16" fill="transparent"/>${shape}</g>`;
+    pts+=`<g class="pt" tabindex="0" role="button" data-id="${id}" aria-label="${esc(c.journal+', '+c.title+', closes '+fmt(c.dl)+', '+plural(c.days,'day')+' left')}"><line x1="${xf}" y1="${my-8}" x2="${xf}" y2="${ly+5}" stroke="var(--mute)"/><circle cx="${xf}" cy="${my}" r="16" fill="transparent"/>${shape}</g>`;
     labs+=`<g class="lab" data-id="${id}" aria-hidden="true"><text class="num" x="${(right?x+8:x-8).toFixed(1)}" y="${ly}" text-anchor="${right?'start':'end'}">${esc(t1)}</text></g>`;
   }
   if(!v.length)s+=`<text class="ax" x="${((L+R)/2).toFixed(1)}" y="${(top+base)/2}" text-anchor="middle">No dated deadlines open</text>`;
@@ -269,13 +270,14 @@ function ifCell(c){
 }
 function row(c){
   const n=num.get(c.id),soon=c.dl&&c.days<=30;
-  const when=c.dl?`<b>${esc(fmtS(c.dl))}</b><small>${c.days===0?'today':esc(plural(c.days,'day'))}</small>`:'<b>Rolling</b><small>ongoing</small>';
+  const when=c.dl?`<b>${esc(fmtS(c.dl))}</b>`:'<b>Rolling</b>';
+  const dTitle=c.dl?(c.days===0?'Closes today':plural(c.days,'day')+' left'):'Rolling, no deadline';
   const tags=(c.isNew?'<span class="chip new">New</span>':'')+c.topics.map(t=>`<span class="chip kw">${esc(t)}</span>`).join('');
   const scope=Array.isArray(c.scope)&&c.scope.length?`<ul class="scope">${c.scope.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
   const dd=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
   const dlTxt=c.dl?`${fmt(c.dl)}${c.days>0?', '+plural(c.days,'day')+' left':', closes today'}${c.deadline_note?'. '+c.deadline_note:''}`:`Rolling${c.deadline_note?'. '+c.deadline_note:''}`;
   const ifTxt=c.fam?'Varies by journal':c.jif!=null?`${c.jif.toFixed(1)} (${ifYr(c.jifYear)})`:'Not verified';
-  return `<details class="row" id="call-${esc(c.id)}"><summary><span class="n ${c.tier}${n?'':' none'}">${n?esc(n):''}</span><span class="when${soon?' soon':''}">${when}</span><span><span class="l1"><span class="jn">${esc(c.short)}</span>${tags}</span><span class="tt">${esc(c.title)}</span></span><span class="if">${ifCell(c)}</span><span class="chev" aria-hidden="true"></span></summary>`+
+  return `<details class="row" id="call-${esc(c.id)}"><summary><span class="n ${c.tier}${c.dl?'':' none'}${soon?' soon':''}" title="${esc(dTitle)}">${c.dl?esc(c.days):''}</span><span class="when${soon?' soon':''}">${when}</span><span><span class="l1"><span class="jn">${esc(c.short)}</span>${tags}</span><span class="tt">${esc(c.title)}</span></span><span class="if">${ifCell(c)}</span><span class="chev" aria-hidden="true"></span></summary>`+
     `<div class="more"><p class="lead">${esc(c.summary)}</p>${scope}<dl>${dd('Journal',c.journal+'; Tier '+c.tier)}${dd('Impact factor',ifTxt)}${dd('Type',c.type)}${dd('Deadline',dlTxt)}${dd('Article types',c.article_types)}${dd('Editors',c.editors)}${dd('Source',c.source_note)}</dl><a class="go" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Open the call page</a></div></details>`;
 }
 function lists(){
@@ -312,7 +314,7 @@ function showTip(id){
   const c=calls.find(x=>x.id===id),g=[...svg.querySelectorAll('.pt')].find(n=>n.dataset.id===id);
   if(!c||!g)return;
   for(const n of svg.querySelectorAll('.pt.hot'))n.classList.remove('hot');g.classList.add('hot');
-  tip.innerHTML=`<b>${esc(num.get(id)+'. '+c.short)}</b><br>${esc(c.title)}<br>${c.dl?`Closes ${esc(fmt(c.dl))}`:'Rolling'}`;
+  tip.innerHTML=`<b>${esc(c.short)}</b><br>${esc(c.title)}<br>${c.dl?`Closes ${esc(fmt(c.dl))}, ${esc(c.days===0?'today':plural(c.days,'day')+' left')}`:'Rolling'}`;
   tip.classList.add('on');
   const fr=fig.getBoundingClientRect(),b=g.querySelector('.dot').getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
   let x=b.left-fr.left+b.width/2-w/2,y=b.top-fr.top-h-10;
