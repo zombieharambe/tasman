@@ -37,7 +37,7 @@ h1{font:700 clamp(34px,4.6vw,46px)/1.05 "Inter Tight",Inter,sans-serif;letter-sp
 .exp{margin:6px 0 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
 .upd{margin:10px 0 0;font-size:15px;color:var(--mute)}
 .paper{background:var(--paper);border-block:1px solid var(--gmaj);padding:14px 0 10px}
-.fig{position:relative;height:200px}
+.fig{position:relative;height:140px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 svg .num{font-weight:600}
@@ -57,14 +57,14 @@ main{padding:8px 0}
 .list{margin-top:26px}
 .th h2{grid-column:1/4;font:700 24px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;color:var(--ink)}
 .th h2 small{font:400 13px Inter,system-ui,sans-serif;color:var(--mute);margin-left:8px;letter-spacing:0}
-.th{display:grid;grid-template-columns:36px 72px minmax(0,1fr) 64px 16px;gap:14px;align-items:end;border-bottom:2px solid var(--ink);padding:0 6px 6px;font-size:13px;color:var(--mute);line-height:1.2}
+.th{display:grid;grid-template-columns:40px 72px minmax(0,1fr) 64px 16px;gap:14px;align-items:end;border-bottom:2px solid var(--ink);padding:0 6px 6px;font-size:13px;color:var(--mute);line-height:1.2}
 .th .ifh{text-align:right}
 .row{border-bottom:1px solid var(--line)}
-.row>summary{list-style:none;display:grid;grid-template-columns:36px 72px minmax(0,1fr) 64px 16px;gap:14px;align-items:center;padding:12px 6px;cursor:pointer;min-height:58px}
+.row>summary{list-style:none;display:grid;grid-template-columns:40px 72px minmax(0,1fr) 64px 16px;gap:14px;align-items:center;padding:12px 6px;cursor:pointer;min-height:58px}
 .row>summary::-webkit-details-marker{display:none}
 .row>summary:hover{background:var(--chip)}
 .row>summary:focus-visible{outline:3px solid var(--b);outline-offset:-3px}
-.n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--a);font-size:12px;letter-spacing:-.02em;font-weight:600;font-variant-numeric:tabular-nums}
+.n{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:38px;height:38px;border-radius:50%;border:2px solid var(--a);font-size:12px;letter-spacing:-.02em;font-weight:600;font-variant-numeric:tabular-nums}
 .n.none{border-style:dashed}
 .n.B{border-color:var(--b);border-radius:4px}
 .wt .shp{width:7px;height:7px;margin-right:6px;vertical-align:1px}
@@ -72,6 +72,8 @@ main{padding:8px 0}
 .when{text-align:center}
 .when b{display:block;font-weight:600;white-space:nowrap}
 .n.soon{color:var(--warn)}
+.n b{font-size:13px;line-height:1;font-weight:600}
+.n i{font-style:normal;font-size:8px;line-height:1;font-weight:500;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
 .when small{display:block;font-size:13px;color:var(--mute);white-space:nowrap}
 .when.soon b,.when.soon small{color:var(--warn)}
 .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
@@ -131,9 +133,10 @@ details.f>summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 .mk{display:inline-block;width:8px;padding-left:1px;text-align:left}
 .wkey{margin:0;font-size:12px;color:var(--mute)}
 @media(max-width:600px){
-.fig{height:210px}
-.th,.row>summary{grid-template-columns:32px 50px minmax(0,1fr) 42px;gap:10px}
-.n{width:32px;height:32px;font-size:11px}
+.fig{height:140px}
+.th,.row>summary{grid-template-columns:36px 50px minmax(0,1fr) 42px;gap:10px}
+.n{width:36px;height:36px}
+.n b{font-size:12px}
 .th{padding:0 2px 6px}
 .th h2 small{display:block;margin:4px 0 0}
 .row>summary{padding:12px 2px}
@@ -155,8 +158,8 @@ dt{margin-top:8px}
 
 
 <section class="paper" aria-label="Deadlines"><div class="wrap">
-  <div class="fig" id="fig"><svg id="strip" role="img" aria-label="Open call deadlines on a timeline, labelled with days left"></svg><div class="tip" id="tip" role="status"></div></div>
-  <p class="legend"><span><i class="shp"></i>Tier A</span><span><i class="shp B"></i>Tier B</span><span><i class="shp W"></i>Next 30 days</span></p>
+  <div class="fig" id="fig"><svg id="strip" role="img" aria-label="Open call deadlines over the next 6 months"></svg><div class="tip" id="tip" role="status"></div></div>
+  <p class="legend"><span><i class="shp"></i>Tier A</span><span><i class="shp B"></i>Tier B</span><span>Next 6 months</span></p>
 </div></section>
 
 <section class="flt" aria-label="Filter by topic"><div class="wrap" id="flt"></div></section>
@@ -208,10 +211,9 @@ function prep(d){
 function draw(){
   if(!data)return;
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const v=view.filter(c=>c.dl),narrow=W<520;
+  const SIX=new Date(today.getFullYear(),today.getMonth()+6,today.getDate()),span=Math.round((SIX-today)/DAY);
+  const v=view.filter(c=>c.dl&&c.days<=span),narrow=W<520;
   const L=4,R=W-4,base=H-34,peak=base-26,top=22,g0=top-10,g1=base+12;
-  const maxD=v.reduce((m,c)=>Math.max(m,c.days),0);
-  const span=Math.min(400,Math.max(narrow?90:120,maxD+21));
   const ppd=(R-L-24)/span,X=d=>L+12+Math.min(d,span)*ppd,x0=X(0);
   let maj=7;for(const m of [7,14,28,56]){maj=m;if(m*ppd>=24)break}
   const M=maj*ppd,mi=M/5;
@@ -221,7 +223,6 @@ function draw(){
   let s='';
   if(mi>=5){s+=cols(mi,'--gmin');for(let y=g1;y>=g0-.5;y-=mi)s+=hl(y,'--gmin')}
   s+=cols(M,'--gmaj');for(let y=g1;y>=g0-.5;y-=M)s+=hl(y,'--gmaj');
-  s+=`<rect x="${x0.toFixed(1)}" y="${g0}" width="${(X(30)-x0).toFixed(1)}" height="${g1-g0}" fill="var(--win)"/>`;
   s+=`<line x1="${x0.toFixed(1)}" y1="${g0}" x2="${x0.toFixed(1)}" y2="${g1+6}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
   s+=`<text class="ax s" x="${x0.toFixed(1)}" y="${H-8}">Today</text>`;
   const end=new Date(+today+span*DAY);
@@ -239,27 +240,15 @@ function draw(){
   for(const x of xs){if(x-last<20)continue;p+=` L${x-9} ${base} L${x-6} ${base+4} L${x-1} ${peak} L${x+3} ${base+10} L${x+7} ${base}`;last=x}
   p+=` L${R} ${base}`;
   s+=`<path id="trace" d="${p}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
-  const stack=new Map(),lane0=peak-14,LH=20,bt=15,maxLane=Math.max(0,Math.floor((lane0-(top+bt))/LH));
-  const pos=v.slice().sort((a,b)=>b.days-a.days||(a.jif??-1)-(b.jif??-1)).map(c=>{const x=X(c.days),kx=Math.round(x),k=stack.get(kx)||0;stack.set(kx,k+1);return {c,x,k,my:peak-k*16}});
-  const lanes=[],placed=[];let pts='',labs='';
-  for(const {c,x,k,my} of pos){
-    const t1=String(c.days),w=tw(t1)+4,right=x+8+w<=R,x1=right?x+8:x-8-w,x2=x1+w;
-    const noMark=t=>{const yb=lane0-t*LH+4,yt=lane0-t*LH-bt;return pos.every(q=>q.x+7<x1||q.x-7>x2||q.my-9>yb||q.my+9<yt)};
-    const free=t=>noMark(t)&&(lanes[t]||[]).every(([a,b])=>x2+6<a||x1-6>b);
-    const overStems=t=>placed.every(q=>q.x<x1-4||q.x>x2+4||q.lane<t);
-    const stemClear=t=>{for(let j=0;j<t;j++)if((lanes[j]||[]).some(([a,b])=>x>=a-3&&x<=b+3))return false;return true};
-    let ln=-1;
-    for(let t=k;t<=maxLane;t++)if(free(t)&&overStems(t)&&stemClear(t)){ln=t;break}
-    if(ln<0)for(let t=k;t<=maxLane;t++)if(free(t)){ln=t;break}
-    if(ln<0)ln=maxLane;
-    (lanes[ln]||(lanes[ln]=[])).push([x1,x2]);placed.push({x,lane:ln});
-    const ly=lane0-ln*LH,xf=x.toFixed(1),id=esc(c.id);
+  const stack=new Map();let pts='';
+  const pos=v.slice().sort((a,b)=>b.days-a.days||(a.jif??-1)-(b.jif??-1)).map(c=>{const x=X(c.days),kx=Math.round(x),k=stack.get(kx)||0;stack.set(kx,k+1);return {c,x,my:peak-k*16}});
+  for(const {c,x,my} of pos){
+    const xf=x.toFixed(1),id=esc(c.id);
     const shape=c.tier==='A'?`<circle class="dot" cx="${xf}" cy="${my}" r="6.5" fill="var(--a)"/>`:`<path class="dot" d="M${xf} ${my-8}l8 8-8 8-8-8z" fill="var(--b)"/>`;
-    pts+=`<g class="pt" tabindex="0" role="button" data-id="${id}" aria-label="${esc(c.journal+', '+c.title+', closes '+fmt(c.dl)+', '+plural(c.days,'day')+' left')}"><line x1="${xf}" y1="${my-8}" x2="${xf}" y2="${ly+5}" stroke="var(--mute)"/><circle cx="${xf}" cy="${my}" r="16" fill="transparent"/>${shape}</g>`;
-    labs+=`<g class="lab" data-id="${id}" aria-hidden="true"><text class="num" x="${(right?x+8:x-8).toFixed(1)}" y="${ly}" text-anchor="${right?'start':'end'}">${esc(t1)}</text></g>`;
+    pts+=`<g class="pt" tabindex="0" role="button" data-id="${id}" aria-label="${esc(c.journal+', '+c.title+', closes '+fmt(c.dl)+', '+plural(c.days,'day')+' left')}"><circle cx="${xf}" cy="${my}" r="14" fill="transparent"/>${shape}</g>`;
   }
-  if(!v.length)s+=`<text class="ax" x="${((L+R)/2).toFixed(1)}" y="${(top+base)/2}" text-anchor="middle">No dated deadlines open</text>`;
-  svg.innerHTML=s+pts+labs;
+  if(!v.length)s+=`<text class="ax" x="${((L+R)/2).toFixed(1)}" y="${(top+base)/2}" text-anchor="middle">No deadlines in the next 6 months</text>`;
+  svg.innerHTML=s+pts;
   if(!drawn&&!reduce){const t=svg.querySelector('#trace');if(t){const len=t.getTotalLength();t.style.strokeDasharray=len;t.style.strokeDashoffset=len;t.getBoundingClientRect();t.style.transition='stroke-dashoffset 1.2s ease-out';t.style.strokeDashoffset='0'}}
   drawn=true;
 }
@@ -277,7 +266,7 @@ function row(c){
   const dd=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
   const dlTxt=c.dl?`${fmt(c.dl)}${c.days>0?', '+plural(c.days,'day')+' left':', closes today'}${c.deadline_note?'. '+c.deadline_note:''}`:`Rolling${c.deadline_note?'. '+c.deadline_note:''}`;
   const ifTxt=c.fam?'Varies by journal':c.jif!=null?`${c.jif.toFixed(1)} (${ifYr(c.jifYear)})`:'Not verified';
-  return `<details class="row" id="call-${esc(c.id)}"><summary><span class="n ${c.tier}${c.dl?'':' none'}${soon?' soon':''}" title="${esc(dTitle)}">${c.dl?esc(c.days):''}</span><span class="when${soon?' soon':''}">${when}</span><span><span class="l1"><span class="jn">${esc(c.short)}</span>${tags}</span><span class="tt">${esc(c.title)}</span></span><span class="if">${ifCell(c)}</span><span class="chev" aria-hidden="true"></span></summary>`+
+  return `<details class="row" id="call-${esc(c.id)}"><summary><span class="n ${c.tier}${c.dl?'':' none'}${soon?' soon':''}" title="${esc(dTitle)}">${c.dl?`<b>${esc(c.days)}</b><i>${c.days===1?'day':'days'}</i>`:''}</span><span class="when${soon?' soon':''}">${when}</span><span><span class="l1"><span class="jn">${esc(c.short)}</span>${tags}</span><span class="tt">${esc(c.title)}</span></span><span class="if">${ifCell(c)}</span><span class="chev" aria-hidden="true"></span></summary>`+
     `<div class="more"><p class="lead">${esc(c.summary)}</p>${scope}<dl>${dd('Journal',c.journal+'; Tier '+c.tier)}${dd('Impact factor',ifTxt)}${dd('Type',c.type)}${dd('Deadline',dlTxt)}${dd('Article types',c.article_types)}${dd('Editors',c.editors)}${dd('Source',c.source_note)}</dl><a class="go" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Open the call page</a></div></details>`;
 }
 function lists(){
