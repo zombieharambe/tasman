@@ -11,9 +11,9 @@
 /* VOICE work: a tidy fortnightly list a research group scans in seconds
    IDEA a rhythm strip on ECG paper: each deadline is a beat labelled with days left, today at the left edge
    PICTURE compact ECG-paper strip of beats labelled with days left above a close-date list with impact factors on the right
-   COLOUR canvas ground, dark grey text, light-pink ECG paper with red grid, trace ink; Tier A crimson circles, Tier B blue diamonds; night: dark paper, oxblood grid
+   COLOUR canvas ground, dark grey text, light-pink ECG paper with red grid, trace ink; High Priority crimson circles, Medium Priority blue diamonds
    TYPE Inter Tight 700 display + Inter text
-   LAYOUT title and update date, strip full width, Tier A then Tier B lists by close date, rows expand; phone keeps the IF column */
+   LAYOUT title and update date, strip full width, High then Medium Priority lists by close date, rows expand; phone keeps the IF column */
 :root{color-scheme:light;
 --bg:#f3eee4;
 --ink:#3a3a3a;
@@ -159,14 +159,14 @@ dt{margin-top:8px}
 
 <section class="paper" aria-label="Deadlines"><div class="wrap">
   <div class="fig" id="fig"><svg id="strip" role="img" aria-label="Open call deadlines over the next 6 months"></svg><div class="tip" id="tip" role="status"></div></div>
-  <p class="legend"><span><i class="shp"></i>Tier A</span><span><i class="shp B"></i>Tier B</span><span>Next 6 months</span></p>
+  <p class="legend"><span><i class="shp"></i>High Priority</span><span><i class="shp B"></i>Medium Priority</span></p>
 </div></section>
 
 <section class="flt" aria-label="Filter by topic"><div class="wrap" id="flt"></div></section>
 
 <main><div class="wrap">
-  <section class="list" id="A" aria-label="Tier A calls"></section>
-  <section class="list" id="B" aria-label="Tier B calls"></section>
+  <section class="list" id="A" aria-label="High Priority calls"></section>
+  <section class="list" id="B" aria-label="Medium Priority calls"></section>
 </div></main>
 
 <footer><div class="wrap">
@@ -197,6 +197,7 @@ let data=null,calls=[],view=[],num=new Map(),drawn=false,sel=new Set(),showMore=
 const byDate=(x,y)=>((x.dl?+x.dl:Infinity)-(y.dl?+y.dl:Infinity))||((y.jif??-1)-(x.jif??-1))||String(x.title).localeCompare(String(y.title));
 /* Tier A: JACC, Circulation and European Heart Journal families, or impact factor above 5. Everything else Tier B. */
 const TIER_A_FAM=/^(JACC|Journal of the American College of Cardiology|Circulation|European Heart Journal|JAMA Network journals \(all titles\)|Nature Portfolio journals \(all titles\))/i;
+const PRI={A:'High Priority',B:'Medium Priority'};
 const tierOf=j=>(TIER_A_FAM.test(String(j.name||''))||(typeof j.jif==='number'&&j.jif>5))?'A':'B';
 function prep(d){
   const hist=((d.meta||{}).history||[]),prevIssue=hist.length>1?hist[hist.length-2].date:null;
@@ -235,13 +236,23 @@ function draw(){
     }
     mth=new Date(mth.getFullYear(),mth.getMonth()+1,1);i++;
   }
-  const xs=[...new Set(v.map(c=>Math.round(X(c.days))))].sort((a,b)=>a-b);
+  /* calls within 14px share one beat; their markers stack vertically at that x */
+  const clusters=[];
+  for(const c of v.slice().sort((a,b)=>a.days-b.days||(b.jif??-1)-(a.jif??-1))){const x=X(c.days),cl=clusters[clusters.length-1];if(cl&&x-cl.x<14)cl.items.push(c);else clusters.push({x,items:[c]})}
+  const xs=clusters.map(cl=>Math.round(cl.x));
   let p=`M${L} ${base}`,last=-1e9;
-  for(const x of xs){if(x-last<20)continue;p+=` L${x-9} ${base} L${x-6} ${base+4} L${x-1} ${peak} L${x+3} ${base+10} L${x+7} ${base}`;last=x}
+  /* P wave (if room), narrow QRS (small q, tall R, deep S), T wave (if room) */
+  xs.forEach((x,i)=>{
+    if(x-8<last)return;
+    if(x-20>=last+2)p+=` L${x-20} ${base} Q${x-16} ${base-5} ${x-12} ${base}`;
+    p+=` L${x-6} ${base} L${x-4} ${base+3} L${x-1} ${peak} L${x+2} ${base+10} L${x+4} ${base}`;
+    const nx=xs[i+1];
+    if(nx===undefined||nx-8>x+20){p+=` L${x+7} ${base} Q${x+12} ${base-9} ${x+18} ${base}`;last=x+18}else last=x+4;
+  });
   p+=` L${R} ${base}`;
   s+=`<path id="trace" d="${p}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
   const stack=new Map();let pts='';
-  const pos=v.slice().sort((a,b)=>b.days-a.days||(a.jif??-1)-(b.jif??-1)).map(c=>{const x=X(c.days),kx=Math.round(x),k=stack.get(kx)||0;stack.set(kx,k+1);return {c,x,my:peak-k*16}});
+  const pos=clusters.flatMap(cl=>cl.items.map((c,k)=>({c,x:Math.round(cl.x),my:peak-14-k*16})));
   for(const {c,x,my} of pos){
     const xf=x.toFixed(1),id=esc(c.id);
     const shape=c.tier==='A'?`<circle class="dot" cx="${xf}" cy="${my}" r="6.5" fill="var(--a)"/>`:`<path class="dot" d="M${xf} ${my-8}l8 8-8 8-8-8z" fill="var(--b)"/>`;
@@ -267,13 +278,13 @@ function row(c){
   const dlTxt=c.dl?`${fmt(c.dl)}${c.days>0?', '+plural(c.days,'day')+' left':', closes today'}${c.deadline_note?'. '+c.deadline_note:''}`:`Rolling${c.deadline_note?'. '+c.deadline_note:''}`;
   const ifTxt=c.fam?'Varies by journal':c.jif!=null?`${c.jif.toFixed(1)} (${ifYr(c.jifYear)})`:'Not verified';
   return `<details class="row" id="call-${esc(c.id)}"><summary><span class="n ${c.tier}${c.dl?'':' none'}${soon?' soon':''}" title="${esc(dTitle)}">${c.dl?`<b>${esc(c.days)}</b><i>${c.days===1?'day':'days'}</i>`:''}</span><span class="when${soon?' soon':''}">${when}</span><span><span class="l1"><span class="jn">${esc(c.short)}</span>${tags}</span><span class="tt">${esc(c.title)}</span></span><span class="if">${ifCell(c)}</span><span class="chev" aria-hidden="true"></span></summary>`+
-    `<div class="more"><p class="lead">${esc(c.summary)}</p>${scope}<dl>${dd('Journal',c.journal+'; Tier '+c.tier)}${dd('Impact factor',ifTxt)}${dd('Type',c.type)}${dd('Deadline',dlTxt)}${dd('Article types',c.article_types)}${dd('Editors',c.editors)}${dd('Source',c.source_note)}</dl><a class="go" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Open the call page</a></div></details>`;
+    `<div class="more"><p class="lead">${esc(c.summary)}</p>${scope}<dl>${dd('Journal',c.journal+'; '+PRI[c.tier])}${dd('Impact factor',ifTxt)}${dd('Type',c.type)}${dd('Deadline',dlTxt)}${dd('Article types',c.article_types)}${dd('Editors',c.editors)}${dd('Source',c.source_note)}</dl><a class="go" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Open the call page</a></div></details>`;
 }
 function lists(){
   const sub={A:'JACC, Circulation and EHJ journals, or IF above 5',B:'All other watched journals'};
   for(const t of ['A','B']){
     const g=view.filter(c=>c.tier===t);
-    $('#'+t).innerHTML=`<div class="th"><h2>Tier ${t}<small>${sub[t]}</small></h2><span class="ifh">Impact factor</span><span></span></div>`+(g.length?g.map(row).join(''):`<p class="empty">${sel.size?'No Tier '+t+' calls match the selected topics.':'No open Tier '+t+' calls right now.'}</p>`);
+    $('#'+t).innerHTML=`<div class="th"><h2>${PRI[t]}<small>${sub[t]}</small></h2><span class="ifh">Impact factor</span><span></span></div>`+(g.length?g.map(row).join(''):`<p class="empty">${sel.size?'No '+PRI[t]+' calls match the selected topics.':'No open '+PRI[t]+' calls right now.'}</p>`);
   }
 }
 let wcols=0;
@@ -286,7 +297,7 @@ function foot(force){
   const s=js.slice().sort((a,b)=>(has(b)-has(a))||(has(a)&&has(b)?b.jif-a.jif:0)||String(a.short||a.name).localeCompare(String(b.short||b.name)));
   const tr=j=>{
     const v=has(j),tt=v?[ifYr(j.jif_year),j.jif_note].filter(Boolean).join('. '):(j.jif_note||'Not verified');
-    return `<tr><td title="${esc(j.name+'; Tier '+tierOf(j))}"><i class="shp${tierOf(j)==='B'?' B':''}" aria-hidden="true"></i>${esc(j.short||j.name)}</td><td title="${esc(tt)}"${v?'':' class="na"'}>${v?esc(j.jif.toFixed(1))+ifMark(j.jif_year):'–<sup class="mk"></sup>'}</td></tr>`;
+    return `<tr><td title="${esc(j.name+'; '+PRI[tierOf(j)])}"><i class="shp${tierOf(j)==='B'?' B':''}" aria-hidden="true"></i>${esc(j.short||j.name)}</td><td title="${esc(tt)}"${v?'':' class="na"'}>${v?esc(j.jif.toFixed(1))+ifMark(j.jif_year):'–<sup class="mk"></sup>'}</td></tr>`;
   };
   const per=Math.ceil(s.length/k),parts=[];
   for(let i=0;i<k;i++)parts.push(s.slice(i*per,(i+1)*per));
