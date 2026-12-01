@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TASMAN · Calls for papers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a tidy fortnightly list a research group scans in seconds
+   IDEA a rhythm strip on ECG paper: each deadline is a numbered beat, today at the left edge
+   PICTURE compact ECG-paper strip of numbered beats above a close-date list with impact factors on the right
+   COLOUR white ground, ECG-paper pink grid, trace ink; Tier A crimson circles, Tier B blue diamonds; night: dark paper, oxblood grid
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT title and update date, strip full width, Tier A then Tier B lists by close date, rows expand; phone keeps the IF column */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141113);
+--ink:light-dark(#1b1719,#f2eef0);
+--mute:light-dark(#5f565a,#b6acb0);
+--line:light-dark(#ece3e6,#33282c);
+--paper:light-dark(#fff8f9,#1a1416);
+--gmin:light-dark(#fbe2e7,#29191e);
+--gmaj:light-dark(#f2b6c1,#4b2830);
+--win:light-dark(rgba(27,23,25,.055),rgba(242,238,240,.07));
+--a:light-dark(#c8102e,#f0505f);
+--b:light-dark(#2563a6,#4f93dc);
+--warn:light-dark(#9a3b00,#ffb067);
+--chip:light-dark(#f7f1f3,#211a1d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(24px,4vw,44px) 0 16px}
+h1{font:700 clamp(34px,4.6vw,46px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.h1s{font-weight:400;color:var(--mute);font-size:.55em;letter-spacing:0;margin-left:.35em;white-space:nowrap}
+.exp{margin:6px 0 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.upd{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.paper{background:var(--paper);border-block:1px solid var(--gmaj);padding:14px 0 10px}
+.fig{position:relative;height:200px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+svg .num{font-weight:600}
+svg .ax{fill:var(--mute)}
+svg .ax.s{fill:var(--ink);font-weight:600}
+.pt,.lab{cursor:pointer;outline:none}
+.dot{stroke:var(--paper);stroke-width:2}
+.pt:focus-visible .dot,.pt.hot .dot{stroke:var(--ink);stroke-width:3}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:6px;font-size:13px;line-height:1.4;max-width:260px;opacity:0;transition:opacity .12s;z-index:3}
+.tip.on{opacity:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 0;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.shp{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%;background:var(--a)}
+.shp.B{width:9px;height:9px;border-radius:1px;background:var(--b);transform:rotate(45deg);margin:0 1px}
+.shp.W{width:16px;height:11px;border-radius:2px;background:var(--win);outline:1px solid var(--gmaj)}
+main{padding:8px 0}
+.list{margin-top:26px}
+.th h2{grid-column:1/4;font:700 24px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;color:var(--ink)}
+.th h2 small{font:400 13px Inter,system-ui,sans-serif;color:var(--mute);margin-left:8px;letter-spacing:0}
+.th{display:grid;grid-template-columns:28px 84px minmax(0,1fr) 64px 16px;gap:14px;align-items:end;border-bottom:2px solid var(--ink);padding:0 6px 6px;font-size:13px;color:var(--mute);line-height:1.2}
+.th .ifh{text-align:right}
+.row{border-bottom:1px solid var(--line)}
+.row>summary{list-style:none;display:grid;grid-template-columns:28px 84px minmax(0,1fr) 64px 16px;gap:14px;align-items:center;padding:12px 6px;cursor:pointer;min-height:58px}
+.row>summary::-webkit-details-marker{display:none}
+.row>summary:hover{background:var(--chip)}
+.row>summary:focus-visible{outline:3px solid var(--b);outline-offset:-3px}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--a);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.n.none{border-style:dashed}
+.n.B{border-color:var(--b);border-radius:4px}
+.wt .shp{width:7px;height:7px;margin-right:6px;vertical-align:1px}
+.wt .shp.B{width:6px;height:6px;margin:0 7px 0 1px}
+.when b{display:block;font-weight:600;white-space:nowrap}
+.when small{display:block;font-size:13px;color:var(--mute);white-space:nowrap}
+.when.soon b,.when.soon small{color:var(--warn)}
+.l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.jn{font-weight:600;font-size:14px;margin-right:2px}
+.tt{display:block;font-size:16px;line-height:1.35;margin-top:2px}
+.chip{display:inline-block;font-size:13px;line-height:1.2;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.new{background:var(--ink);color:var(--bg)}
+.chip.kw{border:1px solid var(--line);color:var(--mute);padding:1px 7px}
+.if{text-align:right;font-variant-numeric:tabular-nums}
+.if b{font:600 18px/1 "Inter Tight",Inter,sans-serif}
+.if small{font-size:13px;color:var(--mute)}
+.chev{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);justify-self:center;margin-top:-4px;transition:transform .15s}
+.row[open] .chev{transform:rotate(-135deg);margin-top:4px}
+.row.flash>summary{background:color-mix(in srgb,var(--a) 12%,transparent)}
+.more{padding:0 6px 18px 132px;display:grid;gap:10px;max-width:860px}
+.lead{margin:0}
+.scope{margin:0;padding-left:20px;display:grid;gap:2px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:2px 0 0;font-size:14px}
+dt{color:var(--mute)}
+dd{margin:0}
+.go{font-weight:600;justify-self:start;min-height:44px;display:inline-flex;align-items:center}
+.empty{color:var(--mute);margin:14px 6px}
+.flt{padding:20px 0 0}
+.fh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;margin:0 0 10px;font-size:13px;color:var(--mute)}
+.fbtn{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.fbtn:hover{background:var(--chip)}
+.fbtn[data-on]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fbtn:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.fbtn .ct{font-weight:400;color:var(--mute)}
+.caret{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.fbtn[aria-expanded="true"] .caret{transform:rotate(225deg) translate(-2px,0)}
+.fc[hidden]{display:none}
+.fc{display:flex;flex-wrap:wrap;gap:6px}
+.kb{font:inherit;font-size:13px;line-height:1.2;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.kb small{color:var(--mute);margin-left:5px;font-size:12px;font-variant-numeric:tabular-nums}
+.kb:hover{background:var(--chip)}
+.kb[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.kb[aria-pressed="true"] small{color:inherit;opacity:.75}
+.kb:disabled{opacity:.4;cursor:default;background:none}
+.kb:focus-visible,.kb.mo:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.kb.mo{border-style:dashed;color:var(--mute)}
+.fsep{flex-basis:100%;height:1px;background:var(--line);margin:4px 0}
+.lnk{font:inherit;font-size:13px;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+footer{padding:28px 0 40px}
+details.f{border-top:1px solid var(--line)}
+details.f>summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;gap:8px}
+details.f>summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.small{color:var(--mute);font-weight:400}
+.wl{padding:2px 0 18px;display:grid;gap:10px}
+.wg{display:grid;grid-template-columns:repeat(var(--wc,1),minmax(0,1fr));gap:0 36px;align-items:start}
+.wt{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+.wt th{font-weight:600;color:var(--mute);text-align:left;padding:4px 0;border-bottom:1px solid var(--ink)}
+.wt td{padding:4px 0;border-bottom:1px solid var(--line)}
+.wt th:last-child,.wt td:last-child{width:58px;text-align:right;white-space:nowrap}
+.wt td.na{color:var(--mute)}
+.wt sup,.if sup{font-size:10px;line-height:0;color:var(--mute)}
+.mk{display:inline-block;width:8px;padding-left:1px;text-align:left}
+.wkey{margin:0;font-size:12px;color:var(--mute)}
+@media(max-width:600px){
+.fig{height:210px}
+.th,.row>summary{grid-template-columns:24px 58px minmax(0,1fr) 42px;gap:10px}
+.th{padding:0 2px 6px}
+.th h2 small{display:block;margin:4px 0 0}
+.row>summary{padding:12px 2px}
+.chev{display:none}
+.if b{font-size:16px}
+.more{padding:0 2px 16px}
+dl{grid-template-columns:minmax(0,1fr);gap:0}
+dt{margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){.tip,.chev{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>TASMAN <span class="h1s">Calls for papers</span></h1>
+  <p class="exp">Tight Aortic Stenosis Multisite Academic Network</p>
+  <p class="upd" id="upd">Loading the latest sweep.</p>
+</div></header>
+
+
+<section class="paper" aria-label="Deadlines"><div class="wrap">
+  <div class="fig" id="fig"><svg id="strip" role="img" aria-label="Open call deadlines on a timeline, numbered by close date"></svg><div class="tip" id="tip" role="status"></div></div>
+  <p class="legend"><span><i class="shp"></i>Tier A</span><span><i class="shp B"></i>Tier B</span><span><i class="shp W"></i>Next 30 days</span></p>
+</div></section>
+
+<section class="flt" aria-label="Filter by topic"><div class="wrap" id="flt"></div></section>
+
+<main><div class="wrap">
+  <section class="list" id="A" aria-label="Tier A calls"></section>
+  <section class="list" id="B" aria-label="Tier B calls"></section>
+</div></main>
+
+<footer><div class="wrap">
+  <details class="f"><summary>Journals watched <span id="nj" class="small"></span></summary><div class="wl" id="watch"></div></details>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
+const DAY=864e5;
+const today=new Date();today.setHours(0,0,0,0);
+const parseD=s=>{if(!s)return null;const p=String(s).split('-').map(Number);if(p.length!==3||p.some(isNaN))return null;return new Date(p[0],p[1]-1,p[2])};
+const fmt=d=>d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+const fmtS=d=>d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+const daysTo=d=>Math.round((d-today)/DAY);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const JCR=today.getMonth()>=6?today.getFullYear()-1:today.getFullYear()-2;
+const ifMark=y=>`<sup class="mk">${y==null||y===''?'†':+y<JCR?'*':''}</sup>`;
+const ifYr=y=>y==null||y===''?'JCR year not stated by publisher':y+' Journal Citation Reports';
+const svg=$('#strip'),fig=$('#fig'),tip=$('#tip');
+const cv=document.createElement('canvas').getContext('2d');
+const tw=t=>{cv.font='600 13px Inter, system-ui, sans-serif';return cv.measureText(t).width};
+let data=null,calls=[],view=[],num=new Map(),drawn=false,sel=new Set(),showMore=false,fopen=false;
+
+const byDate=(x,y)=>((x.dl?+x.dl:Infinity)-(y.dl?+y.dl:Infinity))||((y.jif??-1)-(x.jif??-1))||String(x.title).localeCompare(String(y.title));
+/* Tier A: JACC, Circulation and European Heart Journal families, or impact factor above 5. Everything else Tier B. */
+const TIER_A_FAM=/^(JACC|Journal of the American College of Cardiology|Circulation|European Heart Journal|JAMA Network journals \(all titles\)|Nature Portfolio journals \(all titles\))/i;
+const tierOf=j=>(TIER_A_FAM.test(String(j.name||''))||(typeof j.jif==='number'&&j.jif>5))?'A':'B';
+function prep(d){
+  const hist=((d.meta||{}).history||[]),prevIssue=hist.length>1?hist[hist.length-2].date:null;
+  const jm=new Map();
+  for(const j of d.journals||[]){jm.set(String(j.name).toLowerCase(),j);for(const a of j.aliases||[])jm.set(String(a).toLowerCase(),j)}
+  return (d.calls||[]).map(c=>{
+    const j=jm.get(String(c.journal||'').toLowerCase())||{},dl=parseD(c.deadline);
+    const fam=/\(all titles\)/i.test(c.journal||'');
+    return Object.assign({},c,{tier:tierOf(j.name?j:{name:c.journal}),short:j.short||c.journal,fam,jif:typeof j.jif==='number'?j.jif:null,jifYear:j.jif_year??null,dl,days:dl?daysTo(dl):null,isNew:prevIssue?String(c.first_seen||'')>prevIssue:true,topics:Array.isArray(c.topics)?c.topics:[]});
+  }).filter(c=>c.status!=='closed'&&(c.dl?c.days>=0:!!c.rolling)).sort(byDate);
+}
+function draw(){
+  if(!data)return;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const v=view.filter(c=>c.dl),narrow=W<520;
+  const L=4,R=W-4,base=H-34,peak=base-26,top=22,g0=top-10,g1=base+12;
+  const maxD=v.reduce((m,c)=>Math.max(m,c.days),0);
+  const span=Math.min(400,Math.max(narrow?90:120,maxD+21));
+  const ppd=(R-L-24)/span,X=d=>L+12+Math.min(d,span)*ppd,x0=X(0);
+  let maj=7;for(const m of [7,14,28,56]){maj=m;if(m*ppd>=24)break}
+  const M=maj*ppd,mi=M/5;
+  const vl=(x,c)=>`<line x1="${x.toFixed(1)}" y1="${g0}" x2="${x.toFixed(1)}" y2="${g1}" stroke="var(${c})"/>`;
+  const hl=(y,c)=>`<line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}" stroke="var(${c})"/>`;
+  const cols=(step,c)=>{let o='';for(let x=x0;x<=R+.5;x+=step)o+=vl(x,c);for(let x=x0-step;x>=L-.5;x-=step)o+=vl(x,c);return o};
+  let s='';
+  if(mi>=5){s+=cols(mi,'--gmin');for(let y=g1;y>=g0-.5;y-=mi)s+=hl(y,'--gmin')}
+  s+=cols(M,'--gmaj');for(let y=g1;y>=g0-.5;y-=M)s+=hl(y,'--gmaj');
+  s+=`<rect x="${x0.toFixed(1)}" y="${g0}" width="${(X(30)-x0).toFixed(1)}" height="${g1-g0}" fill="var(--win)"/>`;
+  s+=`<line x1="${x0.toFixed(1)}" y1="${g0}" x2="${x0.toFixed(1)}" y2="${g1+6}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+  s+=`<text class="ax s" x="${x0.toFixed(1)}" y="${H-8}">Today</text>`;
+  const end=new Date(+today+span*DAY);
+  let mth=new Date(today.getFullYear(),today.getMonth()+1,1),i=0;
+  while(mth<=end){
+    const x=X(Math.round((mth-today)/DAY));
+    if(x>x0+60&&x<R-24&&(!narrow||i%2===0)){
+      const lab=mth.toLocaleDateString('en-AU',mth.getMonth()===0?{month:'short',year:'numeric'}:{month:'short'});
+      s+=`<line x1="${x.toFixed(1)}" y1="${g1}" x2="${x.toFixed(1)}" y2="${g1+6}" stroke="var(--mute)"/><text class="ax" x="${x.toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(lab)}</text>`;
+    }
+    mth=new Date(mth.getFullYear(),mth.getMonth()+1,1);i++;
+  }
+  const xs=[...new Set(v.map(c=>Math.round(X(c.days))))].sort((a,b)=>a-b);
+  let p=`M${L} ${base}`,last=-1e9;
+  for(const x of xs){if(x-last<20)continue;p+=` L${x-9} ${base} L${x-6} ${base+4} L${x-1} ${peak} L${x+3} ${base+10} L${x+7} ${base}`;last=x}
+  p+=` L${R} ${base}`;
+  s+=`<path id="trace" d="${p}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  const stack=new Map(),lane0=peak-14,LH=20,bt=15,maxLane=Math.max(0,Math.floor((lane0-(top+bt))/LH));
+  const pos=v.slice().sort((a,b)=>b.days-a.days||(a.jif??-1)-(b.jif??-1)).map(c=>{const x=X(c.days),kx=Math.round(x),k=stack.get(kx)||0;stack.set(kx,k+1);return {c,x,k,my:peak-k*16}});
+  const lanes=[],placed=[];let pts='',labs='';
+  for(const {c,x,k,my} of pos){
+    const t1=String(num.get(c.id)||''),w=tw(t1)+4,right=x+8+w<=R,x1=right?x+8:x-8-w,x2=x1+w;
+    const noMark=t=>{const yb=lane0-t*LH+4,yt=lane0-t*LH-bt;return pos.every(q=>q.x+7<x1||q.x-7>x2||q.my-9>yb||q.my+9<yt)};
+    const free=t=>noMark(t)&&(lanes[t]||[]).every(([a,b])=>x2+6<a||x1-6>b);
+    const overStems=t=>placed.every(q=>q.x<x1-4||q.x>x2+4||q.lane<t);
+    const stemClear=t=>{for(let j=0;j<t;j++)if((lanes[j]||[]).some(([a,b])=>x>=a-3&&x<=b+3))return false;return true};
+    let ln=-1;
+    for(let t=k;t<=maxLane;t++)if(free(t)&&overStems(t)&&stemClear(t)){ln=t;break}
+    if(ln<0)for(let t=k;t<=maxLane;t++)if(free(t)){ln=t;break}
+    if(ln<0)ln=maxLane;
+    (lanes[ln]||(lanes[ln]=[])).push([x1,x2]);placed.push({x,lane:ln});
+    const ly=lane0-ln*LH,xf=x.toFixed(1),id=esc(c.id);
+    const shape=c.tier==='A'?`<circle class="dot" cx="${xf}" cy="${my}" r="6.5" fill="var(--a)"/>`:`<path class="dot" d="M${xf} ${my-8}l8 8-8 8-8-8z" fill="var(--b)"/>`;
+    pts+=`<g class="pt" tabindex="0" role="button" data-id="${id}" aria-label="${esc(t1+'. '+c.journal+', '+c.title+', closes '+fmt(c.dl))}"><line x1="${xf}" y1="${my-8}" x2="${xf}" y2="${ly+5}" stroke="var(--mute)"/><circle cx="${xf}" cy="${my}" r="16" fill="transparent"/>${shape}</g>`;
+    labs+=`<g class="lab" data-id="${id}" aria-hidden="true"><text class="num" x="${(right?x+8:x-8).toFixed(1)}" y="${ly}" text-anchor="${right?'start':'end'}">${esc(t1)}</text></g>`;
+  }
+  if(!v.length)s+=`<text class="ax" x="${((L+R)/2).toFixed(1)}" y="${(top+base)/2}" text-anchor="middle">No dated deadlines open</text>`;
+  svg.innerHTML=s+pts+labs;
+  if(!drawn&&!reduce){const t=svg.querySelector('#trace');if(t){const len=t.getTotalLength();t.style.strokeDasharray=len;t.style.strokeDashoffset=len;t.getBoundingClientRect();t.style.transition='stroke-dashoffset 1.2s ease-out';t.style.strokeDashoffset='0'}}
+  drawn=true;
+}
+function ifCell(c){
+  if(c.fam)return '<small>Varies</small><sup class="mk"></sup>';
+  if(c.jif!=null)return `<b title="${esc(ifYr(c.jifYear))}">${esc(c.jif.toFixed(1))}</b>${ifMark(c.jifYear)}`;
+  return '<small title="Not verified">–</small><sup class="mk"></sup>';
+}
+function row(c){
+  const n=num.get(c.id),soon=c.dl&&c.days<=30;
+  const when=c.dl?`<b>${esc(fmtS(c.dl))}</b><small>${c.days===0?'today':esc(plural(c.days,'day'))}</small>`:'<b>Rolling</b><small>ongoing</small>';
+  const tags=(c.isNew?'<span class="chip new">New</span>':'')+c.topics.map(t=>`<span class="chip kw">${esc(t)}</span>`).join('');
+  const scope=Array.isArray(c.scope)&&c.scope.length?`<ul class="scope">${c.scope.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const dd=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
+  const dlTxt=c.dl?`${fmt(c.dl)}${c.days>0?', '+plural(c.days,'day')+' left':', closes today'}${c.deadline_note?'. '+c.deadline_note:''}`:`Rolling${c.deadline_note?'. '+c.deadline_note:''}`;
+  const ifTxt=c.fam?'Varies by journal':c.jif!=null?`${c.jif.toFixed(1)} (${ifYr(c.jifYear)})`:'Not verified';
+  return `<details class="row" id="call-${esc(c.id)}"><summary><span class="n ${c.tier}${n?'':' none'}">${n?esc(n):''}</span><span class="when${soon?' soon':''}">${when}</span><span><span class="l1"><span class="jn">${esc(c.short)}</span>${tags}</span><span class="tt">${esc(c.title)}</span></span><span class="if">${ifCell(c)}</span><span class="chev" aria-hidden="true"></span></summary>`+
+    `<div class="more"><p class="lead">${esc(c.summary)}</p>${scope}<dl>${dd('Journal',c.journal+'; Tier '+c.tier)}${dd('Impact factor',ifTxt)}${dd('Type',c.type)}${dd('Deadline',dlTxt)}${dd('Article types',c.article_types)}${dd('Editors',c.editors)}${dd('Source',c.source_note)}</dl><a class="go" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Open the call page</a></div></details>`;
+}
+function lists(){
+  const sub={A:'JACC, Circulation and EHJ journals, or IF above 5',B:'All other watched journals'};
+  for(const t of ['A','B']){
+    const g=view.filter(c=>c.tier===t);
+    $('#'+t).innerHTML=`<div class="th"><h2>Tier ${t}<small>${sub[t]}</small></h2><span class="ifh">Impact factor</span><span></span></div>`+(g.length?g.map(row).join(''):`<p class="empty">${sel.size?'No Tier '+t+' calls match the selected topics.':'No open Tier '+t+' calls right now.'}</p>`);
+  }
+}
+let wcols=0;
+function foot(force){
+  const w=$('#watch').clientWidth||document.documentElement.clientWidth,k=w>=900?3:w>=560?2:1;
+  if(k===wcols&&!force)return;wcols=k;
+  const js=(data.journals||[]).filter(j=>!/\(all titles\)/i.test(j.name));
+  $('#nj').textContent=`(${js.length})`;
+  const has=j=>typeof j.jif==='number';
+  const s=js.slice().sort((a,b)=>(has(b)-has(a))||(has(a)&&has(b)?b.jif-a.jif:0)||String(a.short||a.name).localeCompare(String(b.short||b.name)));
+  const tr=j=>{
+    const v=has(j),tt=v?[ifYr(j.jif_year),j.jif_note].filter(Boolean).join('. '):(j.jif_note||'Not verified');
+    return `<tr><td title="${esc(j.name+'; Tier '+tierOf(j))}"><i class="shp${tierOf(j)==='B'?' B':''}" aria-hidden="true"></i>${esc(j.short||j.name)}</td><td title="${esc(tt)}"${v?'':' class="na"'}>${v?esc(j.jif.toFixed(1))+ifMark(j.jif_year):'–<sup class="mk"></sup>'}</td></tr>`;
+  };
+  const per=Math.ceil(s.length/k),parts=[];
+  for(let i=0;i<k;i++)parts.push(s.slice(i*per,(i+1)*per));
+  const tb=(r,i)=>`<table class="wt" aria-label="Journals watched, by impact factor${k>1?`, part ${i+1} of ${k}`:''}">${i===0||k>1?'<thead><tr><th scope="col">Journal</th><th scope="col">IF</th></tr></thead>':''}<tbody>${r.map(tr).join('')}</tbody></table>`;
+  $('#watch').style.setProperty('--wc',k);
+  $('#watch').innerHTML=`<div class="wg">${parts.map(tb).join('')}</div><p class="wkey">Clarivate Journal Impact Factor, ${JCR} JCR unless marked. * Earlier JCR year, latest on the publisher’s page. † JCR year not stated by the publisher. – Not verified from an official source.</p>`;
+}
+function openRow(id){
+  const el=document.getElementById('call-'+id);if(!el)return;
+  el.open=true;el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600);
+}
+function showTip(id){
+  const c=calls.find(x=>x.id===id),g=[...svg.querySelectorAll('.pt')].find(n=>n.dataset.id===id);
+  if(!c||!g)return;
+  for(const n of svg.querySelectorAll('.pt.hot'))n.classList.remove('hot');g.classList.add('hot');
+  tip.innerHTML=`<b>${esc(num.get(id)+'. '+c.short)}</b><br>${esc(c.title)}<br>${c.dl?`Closes ${esc(fmt(c.dl))}`:'Rolling'}`;
+  tip.classList.add('on');
+  const fr=fig.getBoundingClientRect(),b=g.querySelector('.dot').getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=b.left-fr.left+b.width/2-w/2,y=b.top-fr.top-h-10;
+  if(y<0)y=b.bottom-fr.top+10;
+  tip.style.left=Math.max(0,Math.min(x,fr.width-w))+'px';tip.style.top=y+'px';
+}
+function hideTip(){tip.classList.remove('on');for(const n of svg.querySelectorAll('.pt.hot'))n.classList.remove('hot')}
+svg.addEventListener('pointerover',e=>{const g=e.target.closest('[data-id]');if(g)showTip(g.dataset.id)});
+svg.addEventListener('pointerout',e=>{const g=e.target.closest('[data-id]');if(g&&!g.contains(e.relatedTarget))hideTip()});
+svg.addEventListener('focusin',e=>{const g=e.target.closest('.pt');if(g)showTip(g.dataset.id)});
+svg.addEventListener('focusout',hideTip);
+svg.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)openRow(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.pt');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRow(g.dataset.id)}});
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+const rw=new ResizeObserver(()=>{if(data)foot()});rw.observe(document.querySelector('footer .wrap'));
+/* Topic filter: any selected keyword matches (OR). State lives in the URL hash so a filtered view can be shared. */
+function groups(){
+  const m=(data&&data.meta)||{},all=m.keywords||[];
+  const gs=Array.isArray(m.keyword_groups)&&m.keyword_groups.length?m.keyword_groups:[{name:'Topics',keywords:all}];
+  const seen=new Set(gs.flatMap(g=>g.keywords||[])),rest=all.filter(k=>!seen.has(k));
+  return rest.length?gs.concat([{name:'Other',keywords:rest,more:true}]):gs;
+}
+function applyFilter(){
+  view=sel.size?calls.filter(c=>c.topics.some(t=>sel.has(t))):calls;
+  try{history.replaceState(null,'',sel.size?'#topics='+[...sel].map(encodeURIComponent).join(','):location.pathname+location.search)}catch(e){}
+  filters();lists();draw();
+}
+function filters(){
+  const cnt=new Map();for(const c of calls)for(const t of c.topics)cnt.set(t,(cnt.get(t)||0)+1);
+  const gs=groups(),main=gs.filter(g=>!g.more).flatMap(g=>g.keywords||[]),more=gs.filter(g=>g.more).flatMap(g=>g.keywords||[]);
+  const btn=k=>{const n=cnt.get(k)||0,on=sel.has(k);return `<button type="button" class="kb" data-k="${esc(k)}" aria-pressed="${on}"${n||on?'':' disabled'}>${esc(k)}<small>${n}</small></button>`};
+  $('#flt').innerHTML=`<div class="fh"><button type="button" class="fbtn" data-act="tog" aria-expanded="${fopen}" aria-controls="fchips"${sel.size?' data-on="1"':''}>Filter by topic<span class="caret" aria-hidden="true"></span></button></div><div class="fc" id="fchips"${fopen?'':' hidden'}>${main.map(btn).join('')}${more.length?'<span class="fsep"></span>'+more.map(btn).join(''):''}</div>`;
+}
+$('#flt').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!=null){const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);applyFilter();const nb=[...$('#flt').querySelectorAll('.kb')].find(x=>x.dataset.k===k);if(nb)nb.focus();return}
+  if(b.dataset.act==='clear'){sel.clear();applyFilter();return}
+  if(b.dataset.act==='tog'){fopen=!fopen;filters();const nb=$('#flt').querySelector('[data-act="tog"]');if(nb)nb.focus()}
+});
+fetch('calls.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{
+  data=d;calls=prep(d);
+  num=new Map(calls.filter(c=>c.dl).map((c,i)=>[c.id,i+1]));
+  const h=decodeURIComponent((location.hash.match(/topics=([^&]*)/)||[])[1]||'');
+  const kw=new Set((d.meta||{}).keywords||[]);
+  for(const k of h.split(','))if(kw.has(k))sel.add(k);
+  if([...sel].some(k=>groups().some(g=>g.more&&(g.keywords||[]).includes(k))))showMore=true;
+  view=sel.size?calls.filter(c=>c.topics.some(t=>sel.has(t))):calls;
+  filters();
+  const iss=parseD((d.meta||{}).issue_date);
+  $('#upd').textContent=iss?`Updated ${fmt(iss)}`:'';
+  lists();foot(true);draw();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+}).catch(err=>{$('#upd').textContent='The calls data did not load. Reload the page to try again.';console.error(err)});
+}
+</script>
+</body>
+</html>
